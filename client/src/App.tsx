@@ -1,45 +1,52 @@
-import { useEffect, useState } from 'react';
-import { TaskSummary } from './TaskSummary';
-
-type Task = { id: number; title: string; done: boolean };
-type Summary = { total: number; done: number };
+﻿import { useEffect, useState } from 'react';
+import { BookList, type Book } from './BookList';
+import { BookForm } from './BookForm';
 
 export function App() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [message, setMessage] = useState('Загрузка…');
+  const [books, setBooks] = useState<Book[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    async function loadTasks() {
-      const response = await fetch('/api/tasks');
-      if (!response.ok) throw new Error('GET /api/tasks: ' + response.status);
-      setTasks((await response.json()) as Task[]);
-      setMessage('Список загружен.');
+    async function loadBooks() {
+      try {
+        const response = await fetch('/api/books');
+        if (!response.ok) throw new Error();
+        setBooks(await response.json());
+      } catch {
+        setError('Не удалось загрузить книги. Проверьте сервер и обновите страницу.');
+      } finally {
+        setLoading(false);
+      }
     }
-    void loadTasks().catch((error: Error) => setMessage(error.message));
+    void loadBooks();
   }, []);
 
-  async function loadSummary() {
+  async function addBook(title: string) {
+    setError('');
     try {
-      const response = await fetch('/api/tasks/summary');
-      if (!response.ok) throw new Error('GET /api/tasks/summary: ' + response.status);
-      setSummary((await response.json()) as Summary);
-      setMessage('Сводка загружена.');
-    } catch (error) {
-      setSummary(null);
-      setMessage(error instanceof Error ? error.message : 'Ошибка запроса');
+      const response = await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title }),
+      });
+      if (!response.ok) throw new Error();
+      const book: Book = await response.json();
+      setBooks((current) => [...current, book]);
+      return true;
+    } catch {
+      setError('Не удалось добавить книгу. Проверьте сервер.');
+      return false;
     }
   }
 
   return (
     <main>
-      <h1>Первый опыт AI-кодинга</h1>
-      <p role="status">{message}</p>
-      <ul>{tasks.map((task) => <li key={task.id}>{task.title}</li>)}</ul>
-      <h2>Props из списка</h2>
-      <TaskSummary total={tasks.length} done={tasks.filter((task) => task.done).length} />
-      <button onClick={() => void loadSummary()}>Загрузить сводку сервера</button>
-      {summary && <TaskSummary total={summary.total} done={summary.done} />}
+      <h1>Домашняя библиотека</h1>
+      {loading && <p role="status">Загрузка…</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && <BookForm onAdd={addBook} />}
+      {!loading && (!error || books.length > 0) && <BookList books={books} />}
     </main>
   );
 }

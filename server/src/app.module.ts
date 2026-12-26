@@ -1,6 +1,5 @@
-import { Module } from '@nestjs/common';
-import { TasksController } from './tasks/tasks.controller.js';
-import { TasksService } from './tasks/tasks.service.js';
+﻿import { Module } from '@nestjs/common';
+import { BooksModule } from './books/books.module.js';
 
-@Module({ controllers: [TasksController], providers: [TasksService] })
+@Module({ imports: [BooksModule] })
 export class AppModule {}
