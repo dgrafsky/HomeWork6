@@ -20,7 +20,12 @@ export function BookForm({ onAdd }: Props) {
       setSending(false);
     }}>
       <label>Название книги <input disabled={sending} value={title}
-        onChange={(event) => setTitle(event.target.value)} /></label>
+        onChange={(event) => {
+  setTitle(event.target.value);
+  if (event.target.value.trim() !== '') {
+    setError('');
+  }
+}} /></label>
       <button disabled={sending}>Добавить</button>
       {error && <p role="alert">{error}</p>}
     </form>
