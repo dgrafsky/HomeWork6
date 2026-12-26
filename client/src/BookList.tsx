@@ -5,6 +5,7 @@ export function BookList({ books }: BookListProps) {
   return (
     <section>
       <h2>Список книг</h2>
+      <p>Всего книг: {books.length}</p>
       {books.length === 0 ? (
         <p>Книг пока нет</p>
       ) : (
